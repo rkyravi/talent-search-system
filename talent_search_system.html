@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Talent Search System</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--light-color);
+            padding-bottom: 0.5rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            background-color: rgba(52, 152, 219, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .upload-area p {
+            margin-bottom: 1rem;
+            color: var(--dark-color);
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-accent:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .search-box {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid var(--light-color);
+            border-radius: 5px 0 0 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .search-btn {
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .results-container {
+            margin-top: 2rem;
+        }
+        
+        .candidate-card {
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .candidate-card:hover {
+            border-left: 4px solid var(--secondary-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .candidate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .candidate-name {
+            font-size: 1.3rem;
+            color: var(--dark-color);
+        }
+        
+        .candidate-score {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .candidate-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .detail-item {
+            margin-bottom: 0.5rem;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: var(--dark-color);
+            margin-right: 0.5rem;
+        }
+        
+        .skills-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .skill-pill {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .uploaded-files {
+            margin-top: 1.5rem;
+        }
+        
+        .file-list {
+            list-style-type: none;
+        }
+        
+        .file-item {
+            background-color: rgba(52, 152, 219, 0.05);
+            padding: 0.8rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-name {
+            flex: 1;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background-color: var(--light-color);
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 5px;
+            color: white;
+            background-color: var(--success-color);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background-color: var(--accent-color);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            color: var(--dark-color);
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                border-radius: 5px;
+                margin-bottom: 0.5rem;
+            }
+            
+            .search-btn {
+                border-radius: 5px;
+            }
+            
+            .candidate-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>AI Talent Search System</h1>
+            <p class="subtitle">Upload resumes and find the perfect candidates with AI-powered search</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="card">
+            <h2 class="card-title">Upload Resumes</h2>
+            <div class="upload-area" id="uploadArea">
+                <p>Drag & drop PDF resumes here or click to browse</p>
+                <label for="resumeUpload" class="btn">Select Files</label>
+                <input type="file" id="resumeUpload" accept=".pdf" multiple>
+                <div class="progress-bar hidden" id="progressBar">
+                    <div class="progress" id="progress"></div>
+                </div>
+            </div>
+            
+            <div class="uploaded-files hidden" id="uploadedFiles">
+                <h3>Uploaded Files</h3>
+                <ul class="file-list" id="fileList"></ul>
+            </div>
+            
+            <button class="btn btn-success" id="processBtn" disabled>Process Resumes</button>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title">Search Candidates</h2>
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="e.g., Python developers with 5+ years experience in finance">
+                <button class="btn search-btn" id="searchBtn">Search</button>
+            </div>
+            
+            <div class="results-container hidden" id="resultsContainer">
+                <h3>Search Results</h3>
+                <div id="resultsList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification hidden" id="notification">
+        <span id="notificationText"></span>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>AI Talent Search System &copy; 2023 | Powered by Python, spaCy, and FAISS</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const uploadArea = document.getElementById('uploadArea');
+            const resumeUpload = document.getElementById('resumeUpload');
+            const progressBar = document.getElementById('progressBar');
+            const progress = document.getElementById('progress');
+            const uploadedFiles = document.getElementById('uploadedFiles');
+            const fileList = document.getElementById('fileList');
+            const processBtn = document.getElementById('processBtn');
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsList = document.getElementById('resultsList');
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            // Variables
+            let uploadedFilesData = [];
+            
+            // Event Listeners
+            uploadArea.addEventListener('click', () => {
+                resumeUpload.click();
+            });
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.1)';
+                uploadArea.style.borderColor = '#2980b9';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                uploadArea.style.borderColor = '#3498db';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(52, 152, 219, 0.05)';
+                uploadArea.style.borderColor = '#3498db';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+            
+            resumeUpload.addEventListener('change', () => {
+                if (resumeUpload.files.length > 0) {
+                    handleFiles(resumeUpload.files);
+                }
+            });
+            
+            processBtn.addEventListener('click', processResumes);
+            searchBtn.addEventListener('click', performSearch);
+            
+            // Functions
+            function handleFiles(files) {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (file.type === 'application/pdf') {
+                        // Store the file object, not just the name
+                        uploadedFilesData.push({
+                            name: file.name,
+                            file: file
+                        });
+                        addFileToList(file.name);
+                    }
+                }
+                
+                if (uploadedFilesData.length > 0) {
+                    uploadedFiles.classList.remove('hidden');
+                    processBtn.removeAttribute('disabled');
+                    showNotification(`Added ${files.length} PDF file(s)`, false);
+                }
+            }
+            
+            function addFileToList(fileName) {
+                const li = document.createElement('li');
+                li.className = 'file-item';
+                li.innerHTML = `
+                    <span class="file-name">${fileName}</span>
+                    <div class="file-actions">
+                        <button class="action-btn" onclick="removeFile('${fileName}')">×</button>
+                    </div>
+                `;
+                fileList.appendChild(li);
+            }
+            
+            function removeFile(fileName) {
+                uploadedFilesData = uploadedFilesData.filter(item => item.name !== fileName);
+                
+                // Rebuild file list
+                fileList.innerHTML = '';
+                uploadedFilesData.forEach(item => addFileToList(item.name));
+                
+                if (uploadedFilesData.length === 0) {
+                    uploadedFiles.classList.add('hidden');
+                    processBtn.setAttribute('disabled', 'true');
+                }
+                
+                showNotification(`Removed ${fileName}`, false);
+            }
+            
+            function showNotification(message, isError = false) {
+                notificationText.textContent = message;
+                notification.classList.add('show');
+                if (isError) {
+                    notification.classList.add('error');
+                } else {
+                    notification.classList.remove('error');
+                }
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            function processResumes() {
+                // Show processing UI
+                processBtn.setAttribute('disabled', 'true');
+                processBtn.textContent = 'Processing...';
+                progressBar.classList.remove('hidden');
+                
+                // Simulate processing (in a real app, this would upload to a server)
+                let width = 0;
+                const interval = setInterval(() => {
+                    if (width >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            progressBar.classList.add('hidden');
+                            processBtn.textContent = 'Process Resumes';
+                            processBtn.removeAttribute('disabled');
+                            showNotification('Resumes processed successfully! Database is ready for search.', false);
+                        }, 500);
+                    } else {
+                        width += 5;
+                        progress.style.width = width + '%';
+                    }
+                }, 100);
+            }
+            
+            function performSearch() {
+                const query = searchInput.value.trim();
+                
+                if (query === '') {
+                    showNotification('Please enter a search query', true);
+                    return;
+                }
+                
+                // Show loading state
+                searchBtn.setAttribute('disabled', 'true');
+                searchBtn.textContent = 'Searching...';
+                resultsContainer.classList.remove('hidden');
+                resultsList.innerHTML = '<p>Searching for candidates...</p>';
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                    // Sample data for demonstration
+                    const mockResults = [
+                        {
+                            name: 'John Doe',
+                            email: 'john.doe@example.com',
+                            experience: 7,
+                            skills: ['Python', 'Java', 'SQL', 'AWS', 'Docker', 'Machine Learning'],
+                            education: 'Master of Science in Computer Science',
+                            score: 0.92
+                        },
+                        {
+                            name: 'Jane Smith',
+                            email: 'jane.smith@example.com',
+                            experience: 5,
+                            skills: ['Python', 'Data Analysis', 'Pandas', 'NumPy', 'Finance'],
+                            education: 'Bachelor of Business Administration',
+                            score: 0.87
+                        },
+                        {
+                            name: 'Robert Johnson',
+                            email: 'robert.j@example.com',
+                            experience: 8,
+                            skills: ['Java', 'Spring', 'Hibernate', 'JavaScript', 'React'],
+                            education: 'Bachelor of Engineering in Computer Science',
+                            score: 0.78
+                        }
+                    ];
+                    
+                    displayResults(mockResults);
+                    
+                    // Reset button state
+                    searchBtn.removeAttribute('disabled');
+                    searchBtn.textContent = 'Search';
+                }, 1500);
+            }
+            
+            function displayResults(results) {
+                resultsList.innerHTML = '';
+                
+                if (results.length === 0) {
+                    resultsList.innerHTML = '<p>No candidates found matching your criteria.</p>';
+                    return;
+                }
+                
+                results.forEach(candidate => {
+                    const candidateCard = document.createElement('div');
+                    candidateCard.className = 'candidate-card';
+                    
+                    // Skills HTML
+                    let skillsHtml = '';
+                    candidate.skills.forEach(skill => {
+                        skillsHtml += `<span class="skill-pill">${skill}</span>`;
+                    });
+                    
+                    candidateCard.innerHTML = `
+                        <div class="candidate-header">
+                            <h3 class="candidate-name">${candidate.name}</h3>
+                            <span class="candidate-score">${(candidate.score * 100).toFixed(0)}% Match</span>
+                        </div>
+                        <div class="candidate-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Email:</span>
+                                <span>${candidate.email}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Experience:</span>
+                                <span>${candidate.experience} years</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Education:</span>
+                                <span>${candidate.education}</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Skills:</span>
+                            <div class="skills-container">
+                                ${skillsHtml}
+                            </div>
+                        </div>
+                    `;
+                    
+                    resultsList.appendChild(candidateCard);
+                });
+            }
+            
+            // Make removeFile function available globally for the onclick handler
+            window.removeFile = removeFile;
+            
+            // Example queries for user convenience
+            const exampleQueries = [
+                "Python developers with 5+ years in finance",
+                "Java developers with Spring experience",
+                "Data scientists with machine learning background",
+                "Frontend developers with React experience",
+                "DevOps engineers with AWS knowledge"
+            ];
+            
+            // Set a random example query as placeholder
+            searchInput.placeholder = `e.g., ${exampleQueries[Math.floor(Math.random() * exampleQueries.length)]}`;
+            
+            // Add example query buttons
+            const queryExamples = document.createElement('div');
+            queryExamples.style.marginTop = '1rem';
+            queryExamples.innerHTML = '<p style="margin-bottom: 0.5rem; font-weight: bold;">Try these examples:</p>';
+            
+            const examplesContainer = document.createElement('div');
+            examplesContainer.style.display = 'flex';
+            examplesContainer.style.flexWrap = 'wrap';
+            examplesContainer.style.gap = '0.5rem';
+            
+            exampleQueries.forEach(query => {
+                const exampleBtn = document.createElement('button');
+                exampleBtn.textContent = query;
+                exampleBtn.style.padding = '0.4rem 0.8rem';
+                exampleBtn.style.background = 'none';
+                exampleBtn.style.border = '1px solid #3498db';
+                exampleBtn.style.borderRadius = '4px';
+                exampleBtn.style.color = '#3498db';
+                exampleBtn.style.cursor = 'pointer';
+                exampleBtn.style.fontSize = '0.9rem';
+                exampleBtn.addEventListener('click', () => {
+                    searchInput.value = query;
+                    performSearch();
+                });
+                examplesContainer.appendChild(exampleBtn);
+            });
+            
+            queryExamples.appendChild(examplesContainer);
+            document.querySelector('.card:last-child').appendChild(queryExamples);
+        });
+    </script>
+</body>
+</html>
